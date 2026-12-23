@@ -1,5 +1,3 @@
-"""Data update coordinator for OSM Geocode."""
-
 import logging
 from datetime import timedelta
 
@@ -15,7 +13,6 @@ _LOGGER = logging.getLogger(__name__)
 
 
 class OSMGeocodeCoordinator(DataUpdateCoordinator):
-    """Coordinator to fetch address data from Nominatim."""
 
     def __init__(self, hass: HomeAssistant, entry: ConfigEntry) -> None:
         self._source = entry.data[CONF_SOURCE]
@@ -23,12 +20,12 @@ class OSMGeocodeCoordinator(DataUpdateCoordinator):
         super().__init__(
             hass,
             _LOGGER,
+            config_entry=entry,
             name=f"osm_geocode_{self._source}",
             update_interval=timedelta(seconds=scan_interval),
         )
 
     async def _async_update_data(self) -> dict:
-        """Fetch latest address data."""
         entity = self.hass.states.get(self._source)
         if entity is None:
             raise UpdateFailed(f"Source entity {self._source} not found")

@@ -15,10 +15,13 @@ jobs:
 
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.13"
+          python-version: "3.14"
 
       - name: Install dependencies
-        run: pip install pytest pytest-asyncio pytest-homeassistant-custom-component requests-mock
+        run: |
+          pip install pytest pytest-asyncio pytest-homeassistant-custom-component requests-mock
+          ha_dir="$(python -c 'import homeassistant; print(homeassistant.__path__[0])')"
+          pip install -c "$ha_dir/package_constraints.txt" habluetooth
 
       - name: Run tests
         run: pytest tests/ -v --tb=short

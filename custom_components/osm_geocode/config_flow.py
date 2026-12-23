@@ -1,5 +1,3 @@
-"""Config flow for OSM Geocode integration."""
-
 import voluptuous as vol
 from homeassistant.config_entries import (
     ConfigEntry,
@@ -18,18 +16,18 @@ from .const import (
     DEFAULT_ICON,
     DEFAULT_SCAN_INTERVAL,
     DOMAIN,
+    MAX_SCAN_INTERVAL_SECONDS,
+    MIN_SCAN_INTERVAL_SECONDS,
 )
 
 
 class OSMGeocodeConfigFlow(ConfigFlow, domain=DOMAIN):
-    """Handle a config flow for OSM Geocode."""
 
     VERSION = 1
 
     async def async_step_user(
         self, user_input: dict | None = None
     ) -> ConfigFlowResult:
-        """Handle the initial setup step."""
         errors: dict[str, str] = {}
 
         if user_input is not None:
@@ -73,7 +71,6 @@ class OSMGeocodeConfigFlow(ConfigFlow, domain=DOMAIN):
     async def async_step_import(
         self, import_data: dict
     ) -> ConfigFlowResult:
-        """Handle import from YAML configuration."""
         await self.async_set_unique_id(
             f"osm_geocode_{import_data[CONF_SOURCE]}"
         )
@@ -98,17 +95,14 @@ class OSMGeocodeConfigFlow(ConfigFlow, domain=DOMAIN):
     def async_get_options_flow(
         config_entry: ConfigEntry,
     ) -> "OSMGeocodeOptionsFlow":
-        """Get the options flow for this handler."""
         return OSMGeocodeOptionsFlow()
 
 
 class OSMGeocodeOptionsFlow(OptionsFlow):
-    """Handle options flow for OSM Geocode."""
 
     async def async_step_init(
         self, user_input: dict | None = None
     ) -> ConfigFlowResult:
-        """Manage the options."""
         if user_input is not None:
             return self.async_create_entry(title="", data=user_input)
 
@@ -129,7 +123,13 @@ class OSMGeocodeOptionsFlow(OptionsFlow):
                     default=options.get(
                         CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL
                     ),
-                ): vol.All(int, vol.Range(min=10, max=3600)),
+                ): vol.All(
+                    int,
+                    vol.Range(
+                        min=MIN_SCAN_INTERVAL_SECONDS,
+                        max=MAX_SCAN_INTERVAL_SECONDS,
+                    ),
+                ),
             }
         )
 

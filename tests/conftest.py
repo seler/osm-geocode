@@ -1,11 +1,9 @@
-"""Shared test fixtures for osm_geocode tests."""
-
 import pytest
+from homeassistant.const import ATTR_LATITUDE, ATTR_LONGITUDE
 
 
 @pytest.fixture(autouse=True)
 def auto_enable_custom_integrations(enable_custom_integrations):
-    """Enable custom integrations for all tests."""
     yield
 
 NOMINATIM_RESPONSE = {
@@ -29,5 +27,28 @@ NOMINATIM_RESPONSE = {
 
 @pytest.fixture
 def nominatim_response():
-    """Return a sample Nominatim GeoJSON response."""
     return NOMINATIM_RESPONSE
+
+
+@pytest.fixture
+def flat_address(nominatim_response):
+    address = nominatim_response["features"][0]["properties"].copy()
+    address.update(address.pop("address"))
+    return address
+
+
+@pytest.fixture
+def default_address_state():
+    return "Test Place, 1 Test Road, Test District, Test City"
+
+
+@pytest.fixture
+def set_tracker_coordinates(hass):
+    def set_coordinates():
+        hass.states.async_set(
+            "device_tracker.test",
+            "not_home",
+            {ATTR_LATITUDE: 52.2297, ATTR_LONGITUDE: 21.0122},
+        )
+
+    return set_coordinates
