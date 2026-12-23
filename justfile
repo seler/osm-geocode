@@ -12,6 +12,7 @@ pip := env("HOME") / ".pyenv/versions/osm-geocode/bin/pip"
 # Install test dependencies (no editable install - conflicts with HA loader)
 install:
     {{pip}} install "pytest>=8.0" "pytest-asyncio>=0.23" "pytest-homeassistant-custom-component>=0.13" "requests-mock>=1.11"
+    {{pip}} install -c "$({{python}} -c 'import homeassistant; print(homeassistant.__path__[0])')/package_constraints.txt" habluetooth
 
 # Run unit tests
 test *args='':

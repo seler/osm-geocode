@@ -6,7 +6,7 @@ homeassistant:
 logger:
   default: warning
   logs:
-    custom_components.osm_geocode: debug
+    custom_components.osm_geocode: info
     custom_components.hacs: debug
 
 api:
@@ -15,3 +15,4 @@ sensor:
   - platform: osm_geocode
     name: "Test Location"
     source: device_tracker.test_device
+    scan_interval: 300
